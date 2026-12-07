@@ -9,6 +9,10 @@
 - **AutoProcure**: Automated AI procurement and logistics agent.
 - **Rotating QR Attendance**: Real-time check-in web application with 90-second rotating QR tokens.
 
+## Vibe (outside code)
+- **Film Diary**: https://abdallahalaydi.com/vibe/films (recently watched films and latest review, live from Letterboxd: https://letterboxd.com/w19r/)
+- **On Repeat**: https://abdallahalaydi.com/vibe/music (now playing, recently played and top tracks, live from Spotify)
+
 ## Contact
 - **GitHub**: https://github.com/w19r
 - **Email**: me@abdallahalaydi.com
