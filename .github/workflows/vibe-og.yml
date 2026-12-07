@@ -33,6 +33,13 @@ jobs:
           sudo apt-get install -y -qq librsvg2-bin fonts-inter fonts-jetbrains-mono fonts-noto-core fonts-dejavu-core
           pip install --quiet pillow
 
+      - name: Keep current images (fallback if a section fails)
+        run: |
+          mkdir -p og-out
+          for f in music films; do
+            curl -sfL -o "og-out/$f.jpg"               "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/og/$f.jpg" || rm -f "og-out/$f.jpg"
+          done
+
       - name: Build images
         run: python scripts/og/build_og.py --out og-out
 

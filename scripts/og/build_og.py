@@ -15,6 +15,8 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -46,10 +48,24 @@ SPOTIFY_LOGO = (
 
 # ---------- أدوات ----------
 
-def fetch(url: str) -> bytes:
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=20) as res:
-        return res.read()
+def fetch(url: str, attempts: int = 3) -> bytes:
+    """طلب مع إعادة المحاولة، لأن الـ Worker أو Spotify ممكن يتأخروا أحياناً."""
+    for attempt in range(1, attempts + 1):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=20) as res:
+                return res.read()
+        except urllib.error.HTTPError as err:
+            detail = err.read()[:200].decode("utf-8", "replace")
+            print(f"  ! {url} → HTTP {err.code} (try {attempt}): {detail}", file=sys.stderr)
+            if attempt == attempts:
+                raise
+        except Exception as err:  # noqa: BLE001
+            print(f"  ! {url} → {err!r} (try {attempt})", file=sys.stderr)
+            if attempt == attempts:
+                raise
+        time.sleep(3 * attempt)
+    raise RuntimeError("unreachable")
 
 
 def data_uri(url: str) -> str:
@@ -319,7 +335,9 @@ def main() -> int:
         try:
             svg = build()
         except Exception as err:  # noqa: BLE001
-            print(f"✗ {name}: {err}", file=sys.stderr)
+            import traceback
+            traceback.print_exc()
+            print(f"✗ {name}: {err!r} (keeping previous image if any)", file=sys.stderr)
             failed += 1
             continue
         svg_path = out / f"{name}.svg"
