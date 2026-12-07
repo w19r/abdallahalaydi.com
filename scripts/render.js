@@ -151,11 +151,8 @@ function openProjectDrawer(projectId) {
 document.addEventListener('DOMContentLoaded', loadContent);
 
 /* ==========================================
-   Letterboxd Fetcher (Fast Worker + SWR Cache)
+   Shared helpers
    ========================================== */
-const LB_WORKER_URL = "https://letterboxd-rss.balaydy069.workers.dev/";
-const LB_CACHE_KEY = "lb_activity_cache_v1";
-
 function escapeHtml(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -178,94 +175,118 @@ function getRelativeTime(dateString) {
   return `${Math.floor(days / 30)}mo`;
 }
 
+/* ميلان البوستر مع حركة الماوس */
+function attachTilt(root, selector) {
+  if (!root || window.matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) return;
+  root.querySelectorAll(selector).forEach(el => {
+    el.addEventListener("pointermove", e => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--rx", `${(0.5 - y) * 14}deg`);
+      el.style.setProperty("--ry", `${(x - 0.5) * 14}deg`);
+      el.style.setProperty("--mx", `${x * 100}%`);
+      el.style.setProperty("--my", `${y * 100}%`);
+    });
+    el.addEventListener("pointerleave", () => {
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+    });
+  });
+}
+
+/* ==========================================
+   Letterboxd Fetcher (Fast Worker + SWR Cache)
+   ========================================== */
+const LB_WORKER_URL = "https://letterboxd-rss.balaydy069.workers.dev/";
+const LB_CACHE_KEY = "lb_activity_cache_v2";
+
+function lbField(node, tag) {
+  return node.getElementsByTagName(tag)[0]?.textContent?.trim() || "";
+}
+
+function lbStars(rating) {
+  const n = parseFloat(rating);
+  if (!n) return "";
+  return "★".repeat(Math.floor(n)) + (n % 1 ? "½" : "");
+}
+
 function parseLetterboxdXml(xmlText) {
   const doc = new DOMParser().parseFromString(xmlText, "application/xml");
   const nodes = Array.from(doc.querySelectorAll("item"))
     .filter(node => {
-      const guid = node.querySelector("guid")?.textContent || "";
+      const guid = lbField(node, "guid");
       return guid.includes("letterboxd-watch") || guid.includes("letterboxd-review");
     })
     .slice(0, 8);
 
   return nodes.map(node => {
-    const fullTitle = node.querySelector("title")?.textContent?.trim() || "";
-    const match = fullTitle.match(/^(.*?)(?:\s+-\s+([★½]+))?$/);
-    const filmTitle = match ? match[1].trim() : fullTitle;
-    const stars = match && match[2] ? match[2] : "";
-
-    const link = node.querySelector("link")?.textContent?.trim() || "#";
-    const guid = node.querySelector("guid")?.textContent || "";
-    const pubDate = node.querySelector("pubDate")?.textContent || "";
-    const descHtml = node.querySelector("description")?.textContent || "";
-
-    const descDoc = new DOMParser().parseFromString(descHtml, "text/html");
+    const guid = lbField(node, "guid");
+    const descDoc = new DOMParser().parseFromString(lbField(node, "description"), "text/html");
     const poster = descDoc.querySelector("img")?.getAttribute("src") || "";
-    descDoc.querySelectorAll("p").forEach(p => {
-      if (p.querySelector("img")) p.remove();
-    });
-    const reviewText = descDoc.body.textContent.trim();
+    descDoc.querySelectorAll("p").forEach(p => { if (p.querySelector("img")) p.remove(); });
 
     return {
-      filmTitle,
-      stars,
-      link,
+      filmTitle: lbField(node, "letterboxd:filmTitle") || lbField(node, "title"),
+      year: lbField(node, "letterboxd:filmYear"),
+      stars: lbStars(lbField(node, "letterboxd:memberRating")),
+      liked: lbField(node, "letterboxd:memberLike") === "Yes",
+      rewatch: lbField(node, "letterboxd:rewatch") === "Yes",
+      link: lbField(node, "link") || "#",
       poster,
       hasReview: guid.includes("letterboxd-review"),
-      pubDate,
-      reviewText
+      pubDate: lbField(node, "pubDate"),
+      reviewText: descDoc.body.textContent.trim(),
     };
   });
 }
 
 function renderLetterboxdUI(items) {
   const grid = document.getElementById("lb-grid");
-  const reviewBanner = document.getElementById("lb-review-banner");
+  const reviewBlock = document.getElementById("lb-review-block");
+  const reviewBox = document.getElementById("lb-review");
+  const backdrop = document.getElementById("lb-backdrop");
   if (!grid || !items?.length) return;
 
-  grid.innerHTML = "";
+  if (backdrop && items[0].poster) backdrop.style.backgroundImage = `url("${encodeURI(items[0].poster)}")`;
 
-  items.slice(0, 4).forEach(item => {
-    const timeAgo = getRelativeTime(item.pubDate);
-    const card = document.createElement("a");
-    card.className = "lb-film-item";
-    card.href = item.link;
-    card.target = "_blank";
-    card.rel = "noopener noreferrer";
-
-    card.innerHTML = `
-      <div class="lb-poster-frame">
+  grid.innerHTML = items.slice(0, 4).map((item, i) => `
+    <a class="lbx-film" style="--i: ${i};" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
+      <div class="lbx-poster">
         <img src="${escapeHtml(item.poster)}" alt="${escapeHtml(item.filmTitle)}" loading="lazy">
-        <div class="lb-hover-title">${escapeHtml(item.filmTitle)}</div>
+        <span class="lbx-shine" aria-hidden="true"></span>
+        <span class="lbx-ago">${escapeHtml(getRelativeTime(item.pubDate))}</span>
+        ${item.rewatch ? '<span class="lbx-flag" title="Rewatch">↻</span>' : ""}
       </div>
-      <div class="lb-meta-row">
-        <div class="lb-stars-group">
-          <span>${escapeHtml(item.stars)}</span>
-          ${item.hasReview ? '<span class="lb-review-badge">≡</span>' : ''}
-        </div>
-        <span class="lb-date-ago">${escapeHtml(timeAgo)}</span>
+      <div class="lbx-meta">
+        <span class="lbx-stars">${escapeHtml(item.stars)}</span>
+        ${item.liked ? '<span class="lbx-like" title="Liked">♥</span>' : ""}
+        ${item.hasReview ? '<span class="lbx-has-review" title="Reviewed">≡</span>' : ""}
       </div>
-    `;
-    grid.appendChild(card);
-  });
+    </a>
+  `).join("");
+  attachTilt(grid, ".lbx-poster");
 
-  const latestReview = items.find(i => i.hasReview && i.reviewText);
-  if (latestReview && reviewBanner) {
-    reviewBanner.style.display = "flex";
-    reviewBanner.innerHTML = `
-      <img src="${escapeHtml(latestReview.poster)}" alt="${escapeHtml(latestReview.filmTitle)}" class="lb-review-thumb" loading="lazy">
-      <div class="lb-review-body">
-        <div class="lb-review-header">
-          <span>LATEST REVIEW</span>
-          <span style="color: #00e054;">${escapeHtml(latestReview.stars)}</span>
-        </div>
-        <p class="lb-review-text">
-          <strong>${escapeHtml(latestReview.filmTitle)}</strong> — "${escapeHtml(latestReview.reviewText)}"
-        </p>
-      </div>
-    `;
-  } else if (reviewBanner) {
-    reviewBanner.style.display = "none";
+  const latest = items.find(i => i.hasReview && i.reviewText);
+  if (!reviewBlock || !reviewBox) return;
+  if (!latest) {
+    reviewBlock.style.display = "none";
+    return;
   }
+
+  reviewBlock.style.display = "";
+  reviewBox.href = latest.link;
+  reviewBox.innerHTML = `
+    <img class="lbx-review-poster" src="${escapeHtml(latest.poster)}" alt="${escapeHtml(latest.filmTitle)}" loading="lazy">
+    <div class="lbx-review-body">
+      <div class="lbx-review-head">
+        <h4 class="lbx-review-title">${escapeHtml(latest.filmTitle)} <span>${escapeHtml(latest.year)}</span></h4>
+        <span class="lbx-stars">${escapeHtml(latest.stars)}${latest.liked ? ' <span class="lbx-like">♥</span>' : ""}</span>
+      </div>
+      <p class="lbx-review-text" dir="auto">${escapeHtml(latest.reviewText)}</p>
+      <span class="lbx-review-more">${escapeHtml(getRelativeTime(latest.pubDate))} ago · read on letterboxd →</span>
+    </div>
+  `;
 }
 
 async function fetchLetterboxdActivity() {
@@ -280,8 +301,7 @@ async function fetchLetterboxdActivity() {
   try {
     const response = await fetch(LB_WORKER_URL, { cache: "no-cache" });
     if (!response.ok) throw new Error(`Worker HTTP ${response.status}`);
-    const xmlText = await response.text();
-    const items = parseLetterboxdXml(xmlText);
+    const items = parseLetterboxdXml(await response.text());
 
     if (items.length) {
       localStorage.setItem(LB_CACHE_KEY, JSON.stringify(items));
@@ -293,6 +313,7 @@ async function fetchLetterboxdActivity() {
 }
 
 document.addEventListener("DOMContentLoaded", fetchLetterboxdActivity);
+
 /* ==========================================
    Spotify Fetcher (Worker + SWR Cache)
    ========================================== */
@@ -302,6 +323,12 @@ const SP_POLL_MS = 30 * 1000;
 
 let spState = null;      // آخر بيانات وصلت
 let spTicker = null;     // مؤقت شريط التقدم
+let spAccentFor = "";    // الغلاف اللي أخذنا منه اللون
+
+function spFormatMs(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
 
 function spLiveTrack(data) {
   const np = data?.nowPlaying;
@@ -310,14 +337,61 @@ function spLiveTrack(data) {
   return np.progressMs + elapsed < np.durationMs ? np : null;
 }
 
+/* لون البطاقة من غلاف الأغنية: متوسط البكسلات مع وزن أكبر للألوان المشبعة */
+function spApplyAccent(imageUrl) {
+  const card = document.getElementById("sp-card");
+  if (!card || !imageUrl || spAccentFor === imageUrl) return;
+  spAccentFor = imageUrl;
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    try {
+      const size = 24;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, size, size);
+      const px = ctx.getImageData(0, 0, size, size).data;
+
+      let r = 0, g = 0, b = 0, w = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        const max = Math.max(px[i], px[i + 1], px[i + 2]);
+        const min = Math.min(px[i], px[i + 1], px[i + 2]);
+        const weight = (max - min) / 255 + 0.05; // المشبع أهم من الرمادي
+        r += px[i] * weight; g += px[i + 1] * weight; b += px[i + 2] * weight; w += weight;
+      }
+      r /= w; g /= w; b /= w;
+
+      // RGB → Hue/Saturation (الإضاءة بتتحدد بالـ CSS حسب الثيم)
+      const max = Math.max(r, g, b) / 255, min = Math.min(r, g, b) / 255;
+      const d = max - min;
+      let h = 0;
+      if (d) {
+        if (max === r / 255) h = ((g - b) / 255 / d) % 6;
+        else if (max === g / 255) h = (b - r) / 255 / d + 2;
+        else h = (r - g) / 255 / d + 4;
+      }
+      h = Math.round((h * 60 + 360) % 360);
+      const l = (max + min) / 2;
+      const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+
+      card.style.setProperty("--sp-h", h);
+      card.style.setProperty("--sp-s", `${Math.round(Math.max(0.45, Math.min(0.85, s)) * 100)}%`);
+    } catch {}
+  };
+  img.src = imageUrl;
+}
+
 function renderSpotifyNow(data) {
   const box = document.getElementById("sp-now");
-  const eq = document.getElementById("sp-eq");
+  const card = document.getElementById("sp-card");
+  const backdrop = document.getElementById("sp-backdrop");
   if (!box) return;
 
   const live = spLiveTrack(data);
   const track = live || data.nowPlaying || data.recent?.[0];
-  eq?.classList.toggle("is-playing", Boolean(live));
+  card?.classList.toggle("is-live", Boolean(live));
 
   if (!track) {
     box.style.display = "none";
@@ -326,17 +400,29 @@ function renderSpotifyNow(data) {
 
   let status = "LAST PLAYED";
   if (live) status = "NOW PLAYING";
-  else if (track.playedAt) status += ` · ${getRelativeTime(track.playedAt)}`;
+  else if (track.playedAt) status += ` · ${getRelativeTime(track.playedAt)} ago`;
+
+  if (backdrop) backdrop.style.backgroundImage = `url("${encodeURI(track.image)}")`;
+  spApplyAccent(track.image);
 
   box.style.display = "";
   box.innerHTML = `
-    <a class="sp-now-link" href="${escapeHtml(track.url)}" target="_blank" rel="noopener noreferrer">
-      <img class="sp-now-art" src="${escapeHtml(track.image)}" alt="${escapeHtml(track.album)}" loading="lazy">
-      <div class="sp-now-body">
-        <div class="sp-now-status${live ? " live" : ""}">${escapeHtml(status)}</div>
-        <div class="sp-now-title">${escapeHtml(track.title)}</div>
-        <div class="sp-now-artist">${escapeHtml(track.artists)}</div>
-        ${live ? '<div class="sp-progress"><span id="sp-progress-fill"></span></div>' : ""}
+    <a class="sp-hero-link" href="${escapeHtml(track.url)}" target="_blank" rel="noopener noreferrer">
+      <div class="sp-deck">
+        <div class="sp-vinyl" aria-hidden="true">
+          <img src="${escapeHtml(track.image)}" alt="" class="sp-vinyl-label">
+        </div>
+        <img class="sp-hero-art" src="${escapeHtml(track.image)}" alt="${escapeHtml(track.album)}">
+      </div>
+      <div class="sp-hero-body">
+        <span class="sp-status${live ? " live" : ""}"><span class="sp-status-dot"></span>${escapeHtml(status)}</span>
+        <h3 class="sp-hero-title">${escapeHtml(track.title)}</h3>
+        <p class="sp-hero-artist">${escapeHtml(track.artists)}</p>
+        ${live ? `
+          <div class="sp-progress">
+            <div class="sp-progress-track"><span id="sp-progress-fill"></span></div>
+            <div class="sp-times"><span id="sp-time-cur">0:00</span><span>${spFormatMs(live.durationMs)}</span></div>
+          </div>` : `<p class="sp-hero-album">${escapeHtml(track.album)}</p>`}
       </div>
     </a>
   `;
@@ -344,6 +430,7 @@ function renderSpotifyNow(data) {
 
 function tickSpotifyProgress() {
   const fill = document.getElementById("sp-progress-fill");
+  const cur = document.getElementById("sp-time-cur");
   const live = spLiveTrack(spState);
   if (!fill || !live) {
     clearInterval(spTicker);
@@ -351,8 +438,9 @@ function tickSpotifyProgress() {
     if (spState?.nowPlaying?.isPlaying) fetchSpotifyActivity(); // انتهت الأغنية
     return;
   }
-  const pos = live.progressMs + (Date.now() - spState.fetchedAt);
-  fill.style.width = `${Math.min(100, (pos / live.durationMs) * 100)}%`;
+  const pos = Math.min(live.durationMs, live.progressMs + (Date.now() - spState.fetchedAt));
+  fill.style.width = `${(pos / live.durationMs) * 100}%`;
+  if (cur) cur.textContent = spFormatMs(pos);
 }
 
 function renderSpotifyUI(data) {
@@ -366,16 +454,15 @@ function renderSpotifyUI(data) {
 
   const recentGrid = document.getElementById("sp-recent");
   if (recentGrid && data.recent?.length) {
-    recentGrid.innerHTML = data.recent.slice(0, 4).map(t => `
-      <a class="sp-cover-item" href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer">
+    recentGrid.innerHTML = data.recent.slice(0, 4).map((t, i) => `
+      <a class="sp-cover-item" style="--i: ${i};" href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer">
         <div class="sp-cover">
-          <img src="${escapeHtml(t.image)}" alt="${escapeHtml(t.title)}" loading="lazy">
-          <div class="sp-cover-title">${escapeHtml(t.title)}</div>
+          <img src="${escapeHtml(t.image)}" alt="${escapeHtml(t.album)}" loading="lazy">
+          <span class="sp-play" aria-hidden="true"></span>
+          <span class="sp-ago">${escapeHtml(getRelativeTime(t.playedAt))}</span>
         </div>
-        <div class="sp-cover-meta">
-          <span class="sp-cover-artist">${escapeHtml(t.artists)}</span>
-          <span class="lb-date-ago">${escapeHtml(getRelativeTime(t.playedAt))}</span>
-        </div>
+        <span class="sp-cover-title">${escapeHtml(t.title)}</span>
+        <span class="sp-cover-artist">${escapeHtml(t.artists)}</span>
       </a>
     `).join("");
   }
@@ -383,14 +470,15 @@ function renderSpotifyUI(data) {
   const topList = document.getElementById("sp-top");
   if (topList && data.top?.length) {
     topList.innerHTML = data.top.slice(0, 5).map((t, i) => `
-      <li>
-        <a class="sp-top-item" href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer">
-          <span class="sp-top-rank">${String(i + 1).padStart(2, "0")}</span>
+      <li style="--i: ${i};">
+        <a class="sp-top-item${i === 0 ? " is-first" : ""}" href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer">
+          <span class="sp-top-rank">${i + 1}</span>
           <img class="sp-top-art" src="${escapeHtml(t.image)}" alt="" loading="lazy">
           <span class="sp-top-text">
             <span class="sp-top-title">${escapeHtml(t.title)}</span>
             <span class="sp-top-artist">${escapeHtml(t.artists)}</span>
           </span>
+          <span class="sp-top-time">${spFormatMs(t.durationMs)}</span>
         </a>
       </li>
     `).join("");

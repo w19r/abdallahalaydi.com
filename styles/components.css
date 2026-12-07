@@ -403,219 +403,6 @@
   font-size: 13px;
   color: var(--text-secondary);
 }
-/* ==========================================
-   Letterboxd Theme Widget (Upgraded)
-   ========================================== */
-.lb-theme-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  transition: border-color 0.25s ease, transform 0.2s ease;
-}
-
-.lb-theme-card:hover {
-  border-color: var(--border-bright);
-}
-
-.lb-topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.lb-section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  font-family: var(--font-mono);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.lb-dots {
-  display: flex;
-  gap: 3.5px;
-}
-
-.lb-dots span {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.dot-orange { background-color: #ff8000; }
-.dot-green { background-color: #00e054; }
-.dot-blue { background-color: #40bcf4; }
-
-/* كبسولة الرابط متطابقة مع vibe-badge */
-.lb-all-link {
-  font-size: 11px;
-  padding: 2px 9px;
-  border-radius: 99px;
-  border: 1px solid var(--border-bright);
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.lb-all-link:hover {
-  background: var(--text-primary);
-  color: var(--bg);
-}
-
-.lb-poster-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-
-.lb-film-item {
-  text-decoration: none;
-  color: inherit;
-  display: flex;
-  flex-direction: column;
-}
-
-.lb-poster-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.lb-film-item:hover .lb-poster-frame {
-  border-color: #00e054;
-  box-shadow: 0 6px 16px rgba(0, 224, 84, 0.18);
-  transform: translateY(-3px);
-}
-
-.lb-poster-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.lb-hover-title {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(10, 12, 14, 0.95) 0%, rgba(20, 24, 28, 0.5) 100%);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 10px 6px;
-  text-align: center;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: #fff;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.lb-film-item:hover .lb-hover-title {
-  opacity: 1;
-}
-
-/* شريط النجوم والتاريخ أسفل البوستر */
-.lb-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 7px;
-  font-size: 12px;
-  line-height: 1;
-}
-
-.lb-stars-group {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: #00e054;
-}
-
-.lb-like {
-  color: #ff8000;
-  font-size: 10px;
-}
-
-.lb-date-ago {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--text-muted);
-}
-
-/* صندوق المراجعة المطور مع البوستر المصغر */
-.lb-review-pill {
-  margin-top: 16px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-left: 3px solid #40bcf4;
-  border-radius: 10px;
-  padding: 12px;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  text-decoration: none;
-  transition: border-color 0.2s ease;
-}
-
-.lb-review-pill:hover {
-  border-color: var(--border-bright);
-  border-left-color: #00e054;
-}
-
-.lb-review-thumb {
-  width: 36px;
-  height: 54px;
-  border-radius: 4px;
-  object-fit: cover;
-  border: 1px solid var(--border);
-  flex-shrink: 0;
-}
-
-.lb-review-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.lb-review-header {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
-
-.lb-review-text {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.45;
-  margin: 0;
-}
-
-.lb-review-text strong {
-  color: var(--text-primary);
-  font-weight: 500;
-}
-
-@media (max-width: 480px) {
-  .lb-poster-grid { gap: 8px; }
-  .lb-date-ago { display: none; }
-}
 .social-icons-row {
   display: flex;
   gap: 24px;          /* المسافة بين الأيقونات */
@@ -637,39 +424,76 @@
   transform: translateY(-3px); /* قفزة خفيفة للأعلى */
 }
 
-
 /* ==========================================
-   Spotify Widget (نفس روح بطاقة Letterboxd)
+   Spotify Widget — Vinyl Edition
+   اللون (--sp-h / --sp-s) بيتحدث من غلاف الأغنية عن طريق render.js
    ========================================== */
-.sp-card { --sp-green: #1db954; }
+.sp-card {
+  --sp-h: 141;
+  --sp-s: 73%;
+  --sp-l: 62%;
+  --sp-accent: hsl(var(--sp-h) var(--sp-s) var(--sp-l));
+  --sp-accent-soft: hsl(var(--sp-h) var(--sp-s) var(--sp-l) / 0.14);
+  --sp-accent-glow: hsl(var(--sp-h) var(--sp-s) var(--sp-l) / 0.45);
 
-/* أيقونة المعادل: ساكنة، وبتتحرك وقت التشغيل */
-.sp-eq {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 10px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 0.6s ease, box-shadow 0.6s ease;
 }
 
-.sp-eq i {
-  width: 2.5px;
-  height: 4px;
-  border-radius: 1px;
-  background: var(--sp-green);
-  display: block;
+:root[data-theme="light"] .sp-card { --sp-l: 38%; }
+
+.sp-card.is-live {
+  border-color: hsl(var(--sp-h) var(--sp-s) var(--sp-l) / 0.35);
+  box-shadow: 0 30px 80px -40px var(--sp-accent-glow);
 }
 
-.sp-eq i:nth-child(2) { height: 8px; }
-.sp-eq i:nth-child(3) { height: 6px; }
-
-.sp-eq.is-playing i { animation: spBounce 0.9s ease-in-out infinite; }
-.sp-eq.is-playing i:nth-child(2) { animation-delay: -0.3s; }
-.sp-eq.is-playing i:nth-child(3) { animation-delay: -0.6s; }
-
-@keyframes spBounce {
-  0%, 100% { height: 3px; }
-  50% { height: 10px; }
+/* الغلاف المموّه خلف البطاقة */
+.sp-backdrop {
+  position: absolute;
+  inset: -30% -10% 35% -10%;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  filter: blur(60px) saturate(1.7);
+  opacity: 0.55;
+  transform: scale(1.15);
+  transition: opacity 0.8s ease;
 }
+
+:root[data-theme="light"] .sp-backdrop { opacity: 0.35; }
+
+.sp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 25%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 75%, transparent) 38%,
+    var(--surface) 62%
+  );
+}
+
+/* حبيبات خفيفة فوق الخلفية */
+.sp-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.07;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.sp-inner { position: relative; }
 
 .sp-skeleton {
   background: linear-gradient(90deg, var(--surface) 25%, var(--shimmer) 50%, var(--surface) 75%);
@@ -678,56 +502,242 @@
   border: 1px solid var(--border);
 }
 
-/* الأغنية الحالية */
-.sp-now {
+/* ---------- الشريط العلوي ---------- */
+.sp-topbar {
   display: flex;
-  gap: 12px;
+  justify-content: space-between;
   align-items: center;
+  margin-bottom: 22px;
 }
 
-.sp-now-link {
+.sp-label {
   display: flex;
-  gap: 12px;
   align-items: center;
-  width: 100%;
-  padding: 10px;
-  margin: -10px;
-  border-radius: 10px;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+}
+
+.sp-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.sp-eq i {
+  display: block;
+  width: 2.5px;
+  border-radius: 1px;
+  background: var(--sp-accent);
+  transition: background 0.6s ease;
+}
+
+.sp-eq i:nth-child(1) { height: 5px; }
+.sp-eq i:nth-child(2) { height: 9px; }
+.sp-eq i:nth-child(3) { height: 6px; }
+.sp-eq i:nth-child(4) { height: 8px; }
+
+.sp-card.is-live .sp-eq i { animation: spBounce 1s ease-in-out infinite; }
+.sp-card.is-live .sp-eq i:nth-child(2) { animation-delay: -0.4s; }
+.sp-card.is-live .sp-eq i:nth-child(3) { animation-delay: -0.7s; }
+.sp-card.is-live .sp-eq i:nth-child(4) { animation-delay: -0.2s; }
+
+.sp-pill {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border-bright);
+  color: var(--text-secondary);
   text-decoration: none;
+  background: color-mix(in srgb, var(--surface) 50%, transparent);
+  backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+}
+
+.sp-pill:hover {
+  background: var(--sp-accent);
+  border-color: var(--sp-accent);
+  color: #000;
+}
+
+/* ---------- الأغنية الرئيسية + الفينيل ---------- */
+.sp-hero,
+.sp-hero-link {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.sp-hero-link {
+  width: 100%;
   color: inherit;
-  transition: background 0.2s ease;
+  text-decoration: none;
 }
 
-.sp-now-link:hover { background: var(--surface-hover); }
-
-.sp-now-art {
-  width: 56px;
-  height: 56px;
-  border-radius: 6px;
-  object-fit: cover;
+.sp-deck {
+  position: relative;
   flex-shrink: 0;
-  border: 1px solid var(--border);
+  width: 176px;
+  height: 136px;
 }
 
-.sp-now-body {
+.sp-hero-art {
+  position: relative;
+  z-index: 2;
+  width: 136px;
+  height: 136px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: block;
+  box-shadow:
+    0 22px 40px -14px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.sp-vinyl {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 6px;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle, transparent 0 21%, #0b0b0b 21.5% 23%, transparent 23.5%),
+    repeating-radial-gradient(circle, #0d0d0d 0 1.4px, #191919 1.4px 2.8px);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transform: translateX(34px);
+  transition: transform 0.7s var(--ease-out);
+}
+
+/* لمعة ثابتة فوق الأسطوانة */
+.sp-vinyl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 20deg,
+    transparent 0 12%,
+    rgba(255, 255, 255, 0.1) 17%,
+    transparent 24% 62%,
+    rgba(255, 255, 255, 0.07) 67%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+/* ثقب المنتصف */
+.sp-vinyl::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #050505;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.sp-vinyl-label {
+  position: relative;
+  z-index: 1;
+  width: 40%;
+  height: 40%;
+  border-radius: 50%;
+  object-fit: cover;
+  grid-area: 1 / 1;
+}
+
+
+.sp-hero-link:hover .sp-vinyl { transform: translateX(44px) rotate(25deg); }
+.sp-hero-link:hover .sp-hero-art { transform: rotate(-2deg) scale(1.02); }
+
+.sp-card.is-live .sp-vinyl { transform: translateX(42px); }
+.sp-card.is-live .sp-vinyl-label { animation: spSpin 3.2s linear infinite; }
+
+.sp-hero-body {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
-.sp-now-status {
+.sp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 99px;
   font-family: var(--font-mono);
   font-size: 10px;
-  color: var(--text-muted);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  backdrop-filter: blur(10px);
 }
 
-.sp-now-status.live { color: var(--sp-green); }
+.sp-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
 
-.sp-now-title,
-.sp-now-artist,
+.sp-status.live {
+  color: var(--sp-accent);
+  border-color: hsl(var(--sp-h) var(--sp-s) var(--sp-l) / 0.4);
+}
+
+.sp-status.live .sp-status-dot {
+  background: var(--sp-accent);
+  animation: spPulse 1.6s ease-out infinite;
+}
+
+.sp-hero-title {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sp-hero-artist {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.sp-hero-album {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.sp-hero-artist,
+.sp-hero-album,
+.sp-cover-title,
 .sp-cover-artist,
 .sp-top-title,
 .sp-top-artist {
@@ -736,72 +746,77 @@
   text-overflow: ellipsis;
 }
 
-.sp-now-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
+.sp-progress { margin-top: 10px; }
 
-.sp-now-artist {
-  font-size: 12.5px;
-  color: var(--text-secondary);
-}
-
-.sp-progress {
-  margin-top: 4px;
-  height: 3px;
+.sp-progress-track {
+  height: 4px;
   border-radius: 99px;
-  background: var(--border);
+  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
   overflow: hidden;
 }
 
-.sp-progress span {
+.sp-progress-track span {
   display: block;
-  height: 100%;
   width: 0;
-  background: var(--sp-green);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sp-accent);
+  box-shadow: 0 0 12px var(--sp-accent-glow);
   transition: width 1s linear;
 }
 
-/* عناوين فرعية */
-.sp-subhead {
-  margin: 18px 0 10px;
+.sp-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--text-muted);
-  letter-spacing: 0.08em;
 }
 
-/* شبكة الأغلفة */
+/* ---------- العناوين الفرعية ---------- */
+.sp-subhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.sp-subhead i {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-bright), transparent);
+}
+
+/* ---------- آخر الأغاني ---------- */
 .sp-cover-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  gap: 14px;
 }
 
 .sp-cover-item {
-  text-decoration: none;
-  color: inherit;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  animation: spRise 0.6s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
 }
 
 .sp-cover {
   position: relative;
-  width: 100%;
   aspect-ratio: 1;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
   background: var(--bg);
-  border: 1px solid var(--border);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.sp-cover-item:hover .sp-cover {
-  border-color: var(--sp-green);
-  box-shadow: 0 6px 16px rgba(29, 185, 84, 0.18);
-  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px var(--border);
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s ease;
 }
 
 .sp-cover img {
@@ -809,102 +824,604 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.6s var(--ease-out), filter 0.3s ease;
+}
+
+.sp-cover-item:hover .sp-cover {
+  transform: translateY(-5px);
+  box-shadow:
+    0 0 0 1px var(--sp-accent),
+    0 16px 30px -12px var(--sp-accent-glow);
+}
+
+.sp-cover-item:hover .sp-cover img {
+  transform: scale(1.08);
+  filter: brightness(0.65);
+}
+
+.sp-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sp-accent);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -40%) scale(0.7);
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.35s var(--ease-out);
+}
+
+.sp-play::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 7px 0 7px 11px;
+  border-color: transparent transparent transparent #000;
+}
+
+.sp-cover-item:hover .sp-play {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.sp-ago {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
 }
 
 .sp-cover-title {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(10, 12, 14, 0.95) 0%, rgba(20, 24, 28, 0.4) 100%);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 8px 6px;
-  text-align: center;
-  font-size: 11px;
+  margin-top: 10px;
+  font-size: 12.5px;
   font-weight: 500;
-  color: #fff;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.sp-cover-item:hover .sp-cover-title { opacity: 1; }
-
-.sp-cover-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-  margin-top: 7px;
-  line-height: 1;
+  color: var(--text-primary);
 }
 
 .sp-cover-artist {
+  margin-top: 2px;
   font-size: 11.5px;
   color: var(--text-secondary);
-  min-width: 0;
 }
 
-/* قائمة التوب */
+/* ---------- التوب ---------- */
 .sp-top-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+}
+
+.sp-top-list li {
+  animation: spRise 0.6s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 200ms);
 }
 
 .sp-top-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 34px 44px 1fr auto;
   align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  margin: 0 -8px;
-  border-radius: 8px;
-  text-decoration: none;
+  gap: 14px;
+  padding: 8px 10px;
+  margin: 0 -10px;
+  border-radius: 12px;
   color: inherit;
-  transition: background 0.2s ease;
+  text-decoration: none;
+  transition: background 0.25s ease, transform 0.35s var(--ease-out);
 }
 
-.sp-top-item:hover { background: var(--surface-hover); }
+.sp-top-item:hover {
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  transform: translateX(4px);
+}
 
 .sp-top-rank {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--text-muted);
-  width: 16px;
-  flex-shrink: 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-align: center;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--border-bright);
+  transition: color 0.25s ease, -webkit-text-stroke-color 0.25s ease;
 }
 
-.sp-top-item:hover .sp-top-rank { color: var(--sp-green); }
+.sp-top-item:hover .sp-top-rank {
+  color: var(--sp-accent);
+  -webkit-text-stroke-color: var(--sp-accent);
+}
 
 .sp-top-art {
-  width: 32px;
-  height: 32px;
-  border-radius: 4px;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
   object-fit: cover;
-  flex-shrink: 0;
-  border: 1px solid var(--border);
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border);
+  transition: transform 0.35s var(--ease-out);
 }
+
+.sp-top-item:hover .sp-top-art { transform: scale(1.06) rotate(-3deg); }
 
 .sp-top-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 
 .sp-top-title {
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
 .sp-top-artist {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
+.sp-top-time {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* المركز الأول */
+.sp-top-item.is-first {
+  grid-template-columns: 34px 58px 1fr auto;
+  padding: 12px 10px;
+  margin-bottom: 4px;
+  background: linear-gradient(90deg, var(--sp-accent-soft), transparent 85%);
+}
+
+.sp-top-item.is-first .sp-top-rank {
+  font-size: 34px;
+  color: var(--sp-accent);
+  -webkit-text-stroke: 0;
+}
+
+.sp-top-item.is-first .sp-top-art {
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+}
+
+.sp-top-item.is-first .sp-top-title { font-size: 15.5px; font-weight: 600; }
+
+/* ---------- الحركات ---------- */
+@keyframes spSpin { to { transform: rotate(360deg); } }
+
+@keyframes spBounce {
+  0%, 100% { height: 3px; }
+  50% { height: 11px; }
+}
+
+@keyframes spPulse {
+  0% { box-shadow: 0 0 0 0 var(--sp-accent-glow); }
+  100% { box-shadow: 0 0 0 7px transparent; }
+}
+
+@keyframes spRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (max-width: 480px) {
+  .sp-card { padding: 16px; }
+  .sp-hero, .sp-hero-link { gap: 14px; }
+  .sp-deck { width: 128px; height: 100px; }
+  .sp-hero-art { width: 100px; height: 100px; }
+  .sp-vinyl { width: 90px; height: 90px; top: 5px; left: 5px; transform: translateX(24px); }
+  .sp-card.is-live .sp-vinyl,
+  .sp-hero-link:hover .sp-vinyl { transform: translateX(30px); }
+  .sp-hero-title { font-size: 17px; }
   .sp-cover-grid { gap: 8px; }
-  .sp-cover-meta { display: none; }
+  .sp-cover-artist, .sp-ago, .sp-top-time { display: none; }
+  .sp-cover-title { font-size: 11.5px; }
+  .sp-top-item { grid-template-columns: 26px 40px 1fr; gap: 12px; }
+  .sp-top-item.is-first { grid-template-columns: 26px 50px 1fr; }
+  .sp-top-art { width: 40px; height: 40px; }
+  .sp-top-item.is-first .sp-top-art { width: 50px; height: 50px; }
+  .sp-top-rank { font-size: 22px; }
+  .sp-top-item.is-first .sp-top-rank { font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-card.is-live .sp-vinyl-label,
+  .sp-card.is-live .sp-eq i,
+  .sp-status.live .sp-status-dot { animation: none; }
+  .sp-cover-item, .sp-top-list li { animation: none; }
+}
+
+/* شعار Spotify بالعنوان، والمعادل بيظهر بس وقت التشغيل */
+.sp-logo {
+  width: 15px;
+  height: 15px;
+  fill: #1db954;
+  flex-shrink: 0;
+}
+
+.sp-label .sp-eq { display: none; }
+.sp-card.is-live .sp-label .sp-eq { display: inline-flex; }
+
+/* ==========================================
+   Letterboxd Widget — Film Diary Edition
+   ========================================== */
+.lbx-card {
+  --lb-orange: #ff8000;
+  --lb-green: #00e054;
+  --lb-blue: #40bcf4;
+  --lb-gradient: linear-gradient(135deg, var(--lb-orange), var(--lb-green), var(--lb-blue));
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+:root[data-theme="light"] .lbx-card { --lb-green: #00b545; }
+
+.lbx-backdrop {
+  position: absolute;
+  inset: -30% -10% 50% -10%;
+  z-index: -2;
+  background-size: cover;
+  background-position: center 30%;
+  filter: blur(60px) saturate(1.6);
+  opacity: 0.5;
+  transform: scale(1.15);
+}
+
+:root[data-theme="light"] .lbx-backdrop { opacity: 0.3; }
+
+.lbx-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 25%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 75%, transparent) 30%,
+    var(--surface) 52%
+  );
+}
+
+.lbx-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.07;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.lbx-inner { position: relative; }
+
+.lbx-skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--shimmer) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite;
+  border: 1px solid var(--border);
+}
+
+/* ---------- الشريط العلوي ---------- */
+.lbx-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.lbx-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+}
+
+.lb-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.lb-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: block;
+}
+
+.dot-orange { background: #ff8000; }
+.dot-green { background: #00e054; }
+.dot-blue { background: #40bcf4; }
+
+.lbx-card:hover .lb-dots span { animation: lbHop 0.6s var(--ease-out); }
+.lbx-card:hover .lb-dots span:nth-child(2) { animation-delay: 0.08s; }
+.lbx-card:hover .lb-dots span:nth-child(3) { animation-delay: 0.16s; }
+
+.lbx-pill {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border-bright);
+  color: var(--text-secondary);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--surface) 50%, transparent);
+  backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+}
+
+.lbx-pill:hover {
+  background: var(--lb-green);
+  border-color: var(--lb-green);
+  color: #000;
+}
+
+.lbx-subhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.lbx-subhead i {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-bright), transparent);
+}
+
+/* ---------- البوسترات ---------- */
+.lbx-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.lbx-film {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  animation: spRise 0.6s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.lbx-poster {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 12px 24px -14px rgba(0, 0, 0, 0.7);
+  transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.6s var(--ease-out), box-shadow 0.3s ease;
+}
+
+.lbx-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lbx-film:hover .lbx-poster {
+  transition: transform 0.12s linear, box-shadow 0.3s ease;
+  box-shadow:
+    0 0 0 1px var(--lb-green),
+    0 20px 34px -14px rgba(0, 224, 84, 0.4);
+}
+
+/* لمعة بتلحق الماوس */
+.lbx-shine {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.28), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.lbx-film:hover .lbx-shine { opacity: 1; }
+
+.lbx-ago,
+.lbx-flag {
+  position: absolute;
+  top: 6px;
+  padding: 2px 6px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.lbx-ago { right: 6px; }
+.lbx-flag { left: 6px; color: var(--lb-blue); }
+
+.lbx-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.lbx-stars {
+  color: var(--lb-green);
+  letter-spacing: 0.5px;
+}
+
+.lbx-like { color: var(--lb-orange); }
+.lbx-has-review { color: var(--text-muted); }
+
+/* ---------- آخر ريفيو ---------- */
+.lbx-review {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding: 16px 16px 16px 19px;
+  border-radius: 14px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  transition: border-color 0.3s ease, transform 0.4s var(--ease-out);
+}
+
+.lbx-review:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-2px);
+}
+
+/* الشريط الملوّن على الجنب */
+.lbx-review::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--lb-orange), var(--lb-green), var(--lb-blue));
+}
+
+/* علامة اقتباس كبيرة بالخلفية */
+.lbx-review::before {
+  content: "\201C";
+  position: absolute;
+  right: 14px;
+  top: -22px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 130px;
+  line-height: 1;
+  background: var(--lb-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0.22;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.lbx-review:hover::before { opacity: 0.4; }
+
+.lbx-review-poster {
+  width: 72px;
+  height: 108px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border);
+}
+
+.lbx-review-body {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lbx-review-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-right: 34px;
+}
+
+.lbx-review-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.lbx-review-title span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.lbx-review-head .lbx-stars { white-space: nowrap; font-size: 13px; }
+
+.lbx-review-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  opacity: 0.88;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lbx-review-more {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  transition: color 0.2s ease;
+}
+
+.lbx-review:hover .lbx-review-more { color: var(--lb-green); }
+
+@keyframes lbHop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-4px); }
+}
+
+@media (max-width: 480px) {
+  .lbx-card { padding: 16px; }
+  .lbx-grid { gap: 8px; }
+  .lbx-ago, .lbx-flag { display: none; }
+  .lbx-meta { font-size: 10.5px; }
+  .lbx-review { gap: 12px; padding: 14px 14px 14px 17px; }
+  .lbx-review-poster { width: 56px; height: 84px; }
+  .lbx-review-text { font-size: 14px; }
+  .lbx-review::before { font-size: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbx-film { animation: none; }
+  .lbx-card:hover .lb-dots span { animation: none; }
 }
