@@ -293,3 +293,141 @@ async function fetchLetterboxdActivity() {
 }
 
 document.addEventListener("DOMContentLoaded", fetchLetterboxdActivity);
+/* ==========================================
+   Spotify Fetcher (Worker + SWR Cache)
+   ========================================== */
+const SP_WORKER_URL = "https://spotify-now.balaydy069.workers.dev/";
+const SP_CACHE_KEY = "sp_activity_cache_v1";
+const SP_POLL_MS = 30 * 1000;
+
+let spState = null;      // آخر بيانات وصلت
+let spTicker = null;     // مؤقت شريط التقدم
+
+function spLiveTrack(data) {
+  const np = data?.nowPlaying;
+  if (!np?.isPlaying || !np.durationMs) return null;
+  const elapsed = Date.now() - (data.fetchedAt || 0);
+  return np.progressMs + elapsed < np.durationMs ? np : null;
+}
+
+function renderSpotifyNow(data) {
+  const box = document.getElementById("sp-now");
+  const eq = document.getElementById("sp-eq");
+  if (!box) return;
+
+  const live = spLiveTrack(data);
+  const track = live || data.nowPlaying || data.recent?.[0];
+  eq?.classList.toggle("is-playing", Boolean(live));
+
+  if (!track) {
+    box.style.display = "none";
+    return;
+  }
+
+  let status = "LAST PLAYED";
+  if (live) status = "NOW PLAYING";
+  else if (track.playedAt) status += ` · ${getRelativeTime(track.playedAt)}`;
+
+  box.style.display = "";
+  box.innerHTML = `
+    <a class="sp-now-link" href="${escapeHtml(track.url)}" target="_blank" rel="noopener noreferrer">
+      <img class="sp-now-art" src="${escapeHtml(track.image)}" alt="${escapeHtml(track.album)}" loading="lazy">
+      <div class="sp-now-body">
+        <div class="sp-now-status${live ? " live" : ""}">${escapeHtml(status)}</div>
+        <div class="sp-now-title">${escapeHtml(track.title)}</div>
+        <div class="sp-now-artist">${escapeHtml(track.artists)}</div>
+        ${live ? '<div class="sp-progress"><span id="sp-progress-fill"></span></div>' : ""}
+      </div>
+    </a>
+  `;
+}
+
+function tickSpotifyProgress() {
+  const fill = document.getElementById("sp-progress-fill");
+  const live = spLiveTrack(spState);
+  if (!fill || !live) {
+    clearInterval(spTicker);
+    spTicker = null;
+    if (spState?.nowPlaying?.isPlaying) fetchSpotifyActivity(); // انتهت الأغنية
+    return;
+  }
+  const pos = live.progressMs + (Date.now() - spState.fetchedAt);
+  fill.style.width = `${Math.min(100, (pos / live.durationMs) * 100)}%`;
+}
+
+function renderSpotifyUI(data) {
+  if (!data) return;
+  spState = data;
+
+  renderSpotifyNow(data);
+
+  const profileLink = document.getElementById("sp-profile-link");
+  if (profileLink && data.profile?.url) profileLink.href = data.profile.url;
+
+  const recentGrid = document.getElementById("sp-recent");
+  if (recentGrid && data.recent?.length) {
+    recentGrid.innerHTML = data.recent.slice(0, 4).map(t => `
+      <a class="sp-cover-item" href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer">
+        <div class="sp-cover">
+          <img src="${escapeHtml(t.image)}" alt="${escapeHtml(t.title)}" loading="lazy">
+          <div class="sp-cover-title">${escapeHtml(t.title)}</div>
+        </div>
+        <div class="sp-cover-meta">
+          <span class="sp-cover-artist">${escapeHtml(t.artists)}</span>
+          <span class="lb-date-ago">${escapeHtml(getRelativeTime(t.playedAt))}</span>
+        </div>
+      </a>
+    `).join("");
+  }
+
+  const topList = document.getElementById("sp-top");
+  if (topList && data.top?.length) {
+    topList.innerHTML = data.top.slice(0, 5).map((t, i) => `
+      <li>
+        <a class="sp-top-item" href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer">
+          <span class="sp-top-rank">${String(i + 1).padStart(2, "0")}</span>
+          <img class="sp-top-art" src="${escapeHtml(t.image)}" alt="" loading="lazy">
+          <span class="sp-top-text">
+            <span class="sp-top-title">${escapeHtml(t.title)}</span>
+            <span class="sp-top-artist">${escapeHtml(t.artists)}</span>
+          </span>
+        </a>
+      </li>
+    `).join("");
+  }
+
+  if (spLiveTrack(data) && !spTicker) {
+    tickSpotifyProgress();
+    spTicker = setInterval(tickSpotifyProgress, 1000);
+  }
+}
+
+async function fetchSpotifyActivity() {
+  const section = document.getElementById("sp-section");
+  if (!section) return;
+
+  try {
+    const response = await fetch(SP_WORKER_URL, { cache: "no-cache" });
+    if (!response.ok) throw new Error(`Worker HTTP ${response.status}`);
+    const data = await response.json();
+    localStorage.setItem(SP_CACHE_KEY, JSON.stringify(data));
+    renderSpotifyUI(data);
+  } catch (error) {
+    console.error("Spotify Error:", error);
+    if (!spState) section.style.display = "none"; // لا بيانات أبداً → اخفِ القسم
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (!document.getElementById("sp-section")) return;
+
+  try {
+    const cached = JSON.parse(localStorage.getItem(SP_CACHE_KEY) || "null");
+    if (cached) renderSpotifyUI(cached);
+  } catch {}
+
+  fetchSpotifyActivity();
+  setInterval(() => {
+    if (document.visibilityState === "visible") fetchSpotifyActivity();
+  }, SP_POLL_MS);
+});

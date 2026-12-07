@@ -11,6 +11,7 @@ Live at [abdallahalaydi.com](https://abdallahalaydi.com)
 - **Dual-Mode Interface (`Craft` & `Vibe`):** Seamless switching between engineering work and personal interests without page reloads.
 - **Modular Token System:** Pure CSS architecture (`tokens.css`, `base.css`, `layout.css`, `components.css`) with persistent dark/light themes and zero-flash loading.
 - **Edge-Proxied Letterboxd Feed:** A custom `Cloudflare Worker` caches and serves my Letterboxd RSS XML every 3 minutes—bypassing slow third-party aggregators—paired with `localStorage` caching for instant repeat renders.
+- **Live Spotify Card:** A second `Cloudflare Worker` (`workers/spotify/`) refreshes a Spotify token at the edge and serves Now Playing, Recently Played and Top Tracks as JSON, also cached in `localStorage`.
 - **Decoupled Content & Case Studies:** Structured JSON data layer (`data/content.json`), interactive project drawers with CSS-only device mockups, and dedicated case study pages (`/projects/archive/`).
 - **Offline & Discoverability:** Service Worker caching (`sw.js`), `Schema.org` (`JSON-LD`) metadata, and `llms.txt`.
 
