@@ -5,9 +5,6 @@
 ## Core Worlds & Projects
 - **Main Hub**: https://abdallahalaydi.com
 - **Family & Photo Archive**: https://archive.abdallahalaydi.com
-- **MCU Guide**: https://mcu.abdallahalaydi.com
-- **AutoProcure**: Automated AI procurement and logistics agent.
-- **Rotating QR Attendance**: Real-time check-in web application with 90-second rotating QR tokens.
 
 ## Vibe (outside code)
 - **Film Diary**: https://abdallahalaydi.com/vibe/films (recently watched films and latest review, live from Letterboxd: https://letterboxd.com/w19r/)
