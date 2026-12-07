@@ -59,19 +59,71 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  if (btnCraft && btnVibe) {
-    btnCraft.addEventListener('click', () => switchMode('craft'));
-    btnVibe.addEventListener('click', () => switchMode('vibe'));
+  // 2.1 الروابط: / = Craft ، /vibe/films و /vibe/music = Vibe على التبويب المطلوب
+  const VIBE_TABS = ['films', 'music'];
+  const TAB_ALIASES = { spotify: 'music', letterboxd: 'films', movies: 'films' };
+  let currentTab = 'films';
+
+  function parseRoute(path) {
+    const parts = String(path || '').replace(/^\/+|\/+$/g, '').split('/');
+    if (parts[0] !== 'vibe') return { mode: 'craft' };
+    let tab = TAB_ALIASES[parts[1]] || parts[1];
+    if (!VIBE_TABS.includes(tab)) tab = currentTab;
+    return { mode: 'vibe', tab };
   }
+
+  function setTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.vibe-tab').forEach(el => {
+      const on = el.dataset.tab === tab;
+      el.classList.toggle('active', on);
+      el.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('[data-panel]').forEach(el => {
+      el.classList.toggle('is-active', el.dataset.panel === tab);
+    });
+  }
+
+  function go(route, how) {
+    switchMode(route.mode);
+    document.body.dataset.mode = route.mode;
+    if (route.mode === 'vibe') setTab(route.tab || currentTab);
+
+    const url = route.mode === 'vibe' ? `/vibe/${currentTab}` : '/';
+    if (how === 'push' && location.pathname !== url) history.pushState(null, '', url);
+    if (how === 'replace') history.replaceState(null, '', url);
+  }
+
+  btnCraft?.addEventListener('click', () => go({ mode: 'craft' }, 'push'));
+  btnVibe?.addEventListener('click', () => go({ mode: 'vibe' }, 'push'));
 
   // التبديل أيضاً عند الضغط على العنوان الكبير أو شعار abdallah.
   function toggleCurrentMode() {
     const isVibe = btnVibe?.classList.contains('active');
-    switchMode(isVibe ? 'craft' : 'vibe');
+    go({ mode: isVibe ? 'craft' : 'vibe' }, 'push');
   }
 
   heroTitle?.addEventListener('click', toggleCurrentMode);
   brandLogo?.addEventListener('click', toggleCurrentMode);
+
+  // أي رابط فيه data-tab (التبويبات + السطر الحي) بيفتح التبويب بدون تحميل الصفحة
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[data-tab]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    go({ mode: 'vibe', tab: link.dataset.tab }, 'push');
+  });
+
+  window.addEventListener('popstate', () => go(parseRoute(location.pathname)));
+
+  // أول تحميل: الصفحات الصغيرة بمجلد /vibe بتحوّل لـ /?to=vibe/music
+  const redirectedFrom = new URLSearchParams(location.search).get('to');
+  if (redirectedFrom) {
+    go(parseRoute(redirectedFrom), 'replace');
+  } else {
+    const initial = parseRoute(location.pathname);
+    go(initial, initial.mode === 'vibe' ? 'replace' : undefined);
+  }
 
   // 3. إغلاق النافذة المنزلقة للمشروع (بالزر أو بالضغط خارجها أو بزر Escape)
   const drawer = document.getElementById('project-drawer');

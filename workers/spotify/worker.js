@@ -32,6 +32,7 @@ export default {
       if (url.pathname === "/callback") return callback(url, env);
     }
 
+    if (url.pathname === "/cover.jpg") return cover(env);
     if (url.pathname !== "/") return json({ error: "not found" }, 404);
 
     try {
@@ -111,12 +112,14 @@ function mapTrack(track) {
   const images = track.album?.images || [];
   // الصور مرتبة من الأكبر للأصغر: 640 / 300 / 64
   const image = (images[1] || images[0] || {}).url || "";
+  const imageLarge = (images[0] || {}).url || image;
   return {
     id: track.id,
     title: track.name,
     artists: (track.artists || []).map(a => a.name).join(", "),
     album: track.album?.name || "",
     image,
+    imageLarge,
     url: track.external_urls?.spotify || "",
     durationMs: track.duration_ms ?? 0,
   };
@@ -127,6 +130,33 @@ async function spotify(path, token) {
   if (res.status === 401) memo.token.expiresAt = 0;
   if (!res.ok && res.status !== 204) throw new Error(`Spotify ${path} → ${res.status}`);
   return res;
+}
+
+/* ---------- صورة المعاينة (og:image) ---------- */
+// غلاف الأغنية الحالية أو آخر أغنية، لمعاينة رابط /vibe/music
+const FALLBACK_OG = "https://abdallahalaydi.com/assets/icons/og-cover.png";
+
+async function cover(env) {
+  try {
+    const data = await buildPayload(env);
+    const np = data.nowPlaying;
+    const track = (np?.isPlaying && np) || data.recent?.[0] || np;
+    const src = track?.imageLarge || track?.image;
+    if (!src) throw new Error("no cover");
+
+    const img = await fetch(src);
+    if (!img.ok) throw new Error(`cover ${img.status}`);
+    return new Response(img.body, {
+      headers: {
+        "Content-Type": img.headers.get("Content-Type") || "image/jpeg",
+        "Cache-Control": "public, max-age=300",
+        ...corsHeaders(),
+      },
+    });
+  } catch (err) {
+    console.error(err);
+    return Response.redirect(FALLBACK_OG, 302);
+  }
 }
 
 /* ---------- التوكن ---------- */

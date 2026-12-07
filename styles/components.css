@@ -450,7 +450,7 @@
 
 .sp-card.is-live {
   border-color: hsl(var(--sp-h) var(--sp-s) var(--sp-l) / 0.35);
-  box-shadow: 0 30px 80px -40px var(--sp-accent-glow);
+  box-shadow: 0 30px 80px -50px var(--sp-accent-glow);
 }
 
 /* الغلاف المموّه خلف البطاقة */
@@ -460,13 +460,13 @@
   z-index: -2;
   background-size: cover;
   background-position: center;
-  filter: blur(60px) saturate(1.7);
-  opacity: 0.55;
+  filter: blur(60px) saturate(1.5);
+  opacity: 0.38;
   transform: scale(1.15);
   transition: opacity 0.8s ease;
 }
 
-:root[data-theme="light"] .sp-backdrop { opacity: 0.35; }
+:root[data-theme="light"] .sp-backdrop { opacity: 0.22; }
 
 .sp-card::before {
   content: "";
@@ -1083,12 +1083,12 @@
   z-index: -2;
   background-size: cover;
   background-position: center 30%;
-  filter: blur(60px) saturate(1.6);
-  opacity: 0.5;
+  filter: blur(60px) saturate(1.4);
+  opacity: 0.34;
   transform: scale(1.15);
 }
 
-:root[data-theme="light"] .lbx-backdrop { opacity: 0.3; }
+:root[data-theme="light"] .lbx-backdrop { opacity: 0.2; }
 
 .lbx-card::before {
   content: "";
@@ -1424,4 +1424,122 @@
 @media (prefers-reduced-motion: reduce) {
   .lbx-film { animation: none; }
   .lbx-card:hover .lb-dots span { animation: none; }
+}
+
+/* ==========================================
+   Vibe: السطر الحي + التبويبات
+   ========================================== */
+body[data-mode="vibe"] .intro { display: none; }
+
+.vibe-head { margin-bottom: 26px; }
+
+.vibe-live {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 52px;
+  margin-bottom: 40px;
+}
+
+.vibe-live-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  width: fit-content;
+  font-size: 15px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  animation: spRise 0.6s var(--ease-out) both;
+}
+
+.vibe-live-row + .vibe-live-row { animation-delay: 80ms; }
+
+.vl-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.vl-dot.live {
+  background: #1db954;
+  animation: vlPulse 1.8s ease-out infinite;
+}
+
+.vl-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vl-title {
+  color: var(--text-primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.vibe-live-row:hover .vl-title { text-decoration-color: var(--border-bright); }
+
+.vl-stars {
+  color: #00e054;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+:root[data-theme="light"] .vl-stars { color: #00b545; }
+
+.vibe-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.vibe-tab {
+  position: relative;
+  padding-bottom: 11px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.vibe-tab:hover { color: var(--text-secondary); }
+.vibe-tab.active { color: var(--text-primary); }
+
+.vibe-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  background: var(--text-primary);
+  transform: scaleX(0);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.vibe-tab.active::after { transform: scaleX(1); }
+
+.vibe-panel { display: none; }
+
+.vibe-panel.is-active {
+  display: block;
+  animation: spRise 0.45s var(--ease-out) both;
+}
+
+@keyframes vlPulse {
+  0% { box-shadow: 0 0 0 0 rgba(29, 185, 84, 0.5); }
+  100% { box-shadow: 0 0 0 7px rgba(29, 185, 84, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vibe-live-row, .vibe-panel.is-active { animation: none; }
+  .vl-dot.live { animation: none; }
 }

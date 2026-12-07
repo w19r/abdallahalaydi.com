@@ -65,7 +65,7 @@
   <link rel="stylesheet" href="styles/tokens.css" />
   <link rel="stylesheet" href="styles/base.css" />
   <link rel="stylesheet" href="styles/layout.css" />
-  <link rel="stylesheet" href="styles/components.css?v=3" />
+  <link rel="stylesheet" href="styles/components.css?v=4" />
   <link rel="stylesheet" href="styles/skeleton.css" />
   <link rel="stylesheet" href="styles/case-study.css" />
 
@@ -152,8 +152,18 @@
     <!-- ========================================== -->
     <div id="vibe-view" class="view-section">
 
+      <!-- سطر حي هادي بدل الهيرو: شو بسمع وشو آخر فيلم -->
+      <div class="vibe-head cascade-item" style="--step: 2;">
+        <div id="vibe-live" class="vibe-live" aria-live="polite"></div>
+
+        <nav class="vibe-tabs" role="tablist" aria-label="Vibe sections">
+          <a href="/vibe/films" data-tab="films" class="vibe-tab active" role="tab" aria-selected="true">Films</a>
+          <a href="/vibe/music" data-tab="music" class="vibe-tab" role="tab" aria-selected="false">Music</a>
+        </nav>
+      </div>
+
       <!-- قسم Letterboxd -->
-      <section id="lb-section" class="section cascade-item" style="--step: 3;">
+      <section id="lb-section" class="section vibe-panel is-active" data-panel="films">
         <div class="lbx-card">
           <div id="lb-backdrop" class="lbx-backdrop" aria-hidden="true"></div>
 
@@ -195,7 +205,7 @@
       </section>
 
       <!-- قسم Spotify (يختفي تلقائياً إذا فشل الـ Worker) -->
-      <section id="sp-section" class="section cascade-item" style="--step: 4;">
+      <section id="sp-section" class="section vibe-panel" data-panel="music">
         <div id="sp-card" class="sp-card">
           <div id="sp-backdrop" class="sp-backdrop" aria-hidden="true"></div>
 
@@ -286,7 +296,7 @@
   <!-- إشعار نسخ الإيميل -->
   <div id="toast" class="toast">Email copied to clipboard</div>
 
-  <script src="scripts/render.js?v=8"></script>
-  <script src="scripts/app.js?v=8"></script>
+  <script src="scripts/render.js?v=9"></script>
+  <script src="scripts/app.js?v=9"></script>
 </body>
 </html>

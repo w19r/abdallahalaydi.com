@@ -200,6 +200,7 @@ function attachTilt(root, selector) {
    ========================================== */
 const LB_WORKER_URL = "https://letterboxd-rss.balaydy069.workers.dev/";
 const LB_CACHE_KEY = "lb_activity_cache_v2";
+let lbLatest = null;     // آخر فيلم (للسطر الحي)
 
 function lbField(node, tag) {
   return node.getElementsByTagName(tag)[0]?.textContent?.trim() || "";
@@ -247,6 +248,9 @@ function renderLetterboxdUI(items) {
   const reviewBox = document.getElementById("lb-review");
   const backdrop = document.getElementById("lb-backdrop");
   if (!grid || !items?.length) return;
+
+  lbLatest = items[0];
+  updateVibeLive();
 
   if (backdrop && items[0].poster) backdrop.style.backgroundImage = `url("${encodeURI(items[0].poster)}")`;
 
@@ -446,6 +450,7 @@ function tickSpotifyProgress() {
 function renderSpotifyUI(data) {
   if (!data) return;
   spState = data;
+  updateVibeLive();
 
   renderSpotifyNow(data);
 
@@ -519,3 +524,38 @@ document.addEventListener("DOMContentLoaded", () => {
     if (document.visibilityState === "visible") fetchSpotifyActivity();
   }, SP_POLL_MS);
 });
+
+/* ==========================================
+   Vibe Live Line: شو بسمع هلأ + آخر فيلم
+   ========================================== */
+function updateVibeLive() {
+  const box = document.getElementById("vibe-live");
+  if (!box) return;
+
+  const rows = [];
+
+  if (typeof spState !== "undefined" && spState) {
+    const live = spLiveTrack(spState);
+    const track = live || spState.recent?.[0];
+    if (track) {
+      rows.push(`
+        <a class="vibe-live-row" href="/vibe/music" data-tab="music">
+          <span class="vl-dot${live ? " live" : ""}"></span>
+          <span class="vl-text">${live ? "listening to" : "last played"}
+            <span class="vl-title">${escapeHtml(track.title)}</span> — ${escapeHtml(track.artists)}</span>
+        </a>`);
+    }
+  }
+
+  if (lbLatest) {
+    rows.push(`
+      <a class="vibe-live-row" href="/vibe/films" data-tab="films">
+        <span class="vl-dot"></span>
+        <span class="vl-text">last watched
+          <span class="vl-title">${escapeHtml(lbLatest.filmTitle)}</span>
+          ${lbLatest.stars ? `<span class="vl-stars">${escapeHtml(lbLatest.stars)}</span>` : ""}</span>
+      </a>`);
+  }
+
+  box.innerHTML = rows.join("");
+}
