@@ -1,0 +1,50 @@
+name: Vibe OG Images
+
+# صور معاينة /vibe/music و /vibe/films، بتتحدث كل 30 دقيقة
+# بتنرفع على فرع og (فيه commit واحد بس، فما بتزحم تاريخ main)
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/og/**"
+      - ".github/workflows/vibe-og.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vibe-og
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install converter & fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin fonts-inter fonts-jetbrains-mono fonts-noto-core fonts-dejavu-core
+          pip install --quiet pillow
+
+      - name: Build images
+        run: python scripts/og/build_og.py --out og-out
+
+      - name: Publish to og branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd og-out
+          git init -q
+          git checkout -q -b og
+          git add .
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Update Vibe OG images"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" og
