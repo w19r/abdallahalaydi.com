@@ -331,13 +331,16 @@ def main() -> int:
         print("rsvg-convert not found: writing SVG only", file=sys.stderr)
 
     failed = 0
+    log = [f"run at {datetime.now(timezone.utc).isoformat(timespec='seconds')}"]
     for name, build in (("music", build_music), ("films", build_films)):
         try:
             svg = build()
         except Exception as err:  # noqa: BLE001
             import traceback
-            traceback.print_exc()
+            trace = traceback.format_exc()
+            print(trace, file=sys.stderr)
             print(f"✗ {name}: {err!r} (keeping previous image if any)", file=sys.stderr)
+            log.append(f"✗ {name}\n{trace}")
             failed += 1
             continue
         svg_path = out / f"{name}.svg"
@@ -346,6 +349,8 @@ def main() -> int:
             to_jpg(svg_path, out / f"{name}.jpg")
             svg_path.unlink()
         print(f"✓ {name}")
+        log.append(f"✓ {name}")
+    (out / "build-log.txt").write_text("\n".join(log) + "\n", encoding="utf-8")
     return 1 if failed == 2 else 0
 
 
