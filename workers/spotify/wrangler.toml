@@ -1,7 +1,0 @@
-name = "spotify-now"
-main = "worker.js"
-compatibility_date = "2026-12-01"
-
-# لاستخراج refresh token جديد: ضيف مؤقتاً
-# [vars]
-# SETUP_MODE = "1"
