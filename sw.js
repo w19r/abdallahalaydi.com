@@ -1,5 +1,5 @@
 // غيّر الرقم لما تغيّر قائمة الملفات الأساسية
-const CACHE_NAME = 'abdallah-portfolio-v2';
+const CACHE_NAME = 'abdallah-portfolio-v3';
 
 // الملفات الأساسية اللي بتنحفظ من أول زيارة (لازم تكون كلها موجودة، وإلا التثبيت بيفشل)
 const CORE_ASSETS = [
@@ -15,6 +15,7 @@ const CORE_ASSETS = [
   '/styles/components.css',
   '/styles/skeleton.css',
   '/styles/case-study.css',
+  '/styles/glass.css',
   '/assets/icons/favicon.svg',
   '/site.webmanifest'
 ];
